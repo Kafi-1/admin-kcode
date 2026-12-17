@@ -57,6 +57,13 @@ service cloud.firestore {
       match /playlists/{playlistId} {
         allow read: if isOwner(uid) || isAdmin();
         allow write: if isOwner(uid);
+
+        // Channels the app syncs under each playlist. Admins may read them in
+        // the Cloud library view; only the owner writes them.
+        match /channels/{channelId} {
+          allow read: if isOwner(uid) || isAdmin();
+          allow write: if isOwner(uid);
+        }
       }
 
       match /tests/{testId} {

@@ -120,6 +120,40 @@ export async function loadSubcollection(uid, sub) {
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
+// ---------------------------------------------------------------------------
+// Cloud library — the channels users have synced from the app.
+// ---------------------------------------------------------------------------
+export async function loadUserPlaylists(uid) {
+  const snap = await getDocs(collection(db, "users", uid, "playlists"));
+  const out = [];
+  for (const d of snap.docs) {
+    let channels = [];
+    try {
+      const cs = await getDocs(collection(db, "users", uid, "playlists", d.id, "channels"));
+      channels = cs.docs.map((c) => ({ id: c.id, ...c.data() }));
+    } catch (e) { channels = []; }
+    out.push({ id: d.id, ...d.data(), channels });
+  }
+  return out;
+}
+
+// Reads every account and (per user) their playlists + channels. Read-only;
+// used by the admin cloud library view. Sequential to keep permission errors
+// isolated per user.
+export async function loadCloudLibrary() {
+  const accounts = await loadAccounts();
+  const users = [];
+  let totalChannels = 0;
+  for (const a of accounts) {
+    let playlists = [];
+    try { playlists = await loadUserPlaylists(a.uid); } catch (e) { playlists = []; }
+    const channels = playlists.reduce((n, p) => n + (p.channels ? p.channels.length : 0), 0);
+    totalChannels += channels;
+    users.push({ uid: a.uid, email: a.email, tier: a.tier, playlists, channelCount: channels });
+  }
+  return { users, totalChannels };
+}
+
 export function firestoreError(err) {
   const code = err && err.code ? err.code : "";
   if (code === "permission-denied") {
