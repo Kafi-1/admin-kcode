@@ -1,5 +1,10 @@
 /* Accounts view — Firebase user/tier management. Matches the KaFi KCode theme. */
 
+/* The [hidden] attribute must always win over display:flex rules (the drawer,
+   session bar, dashboard, gate all use flex), otherwise hidden panels stay
+   visible on load. */
+[hidden]{display:none!important}
+
 .gate-wrap{display:flex;justify-content:center;padding:6px 0 10px}
 .gate-card{width:min(420px,100%);padding:26px 26px 22px}
 .gate-card h2{font:800 22px Manrope;margin:8px 0 5px;letter-spacing:-.6px}
