@@ -65,6 +65,20 @@ service cloud.firestore {
       }
     }
 
+    // channels: the shared channel library managed in the admin panel. Any
+    // signed-in user may read it (so the Android app can list channels); only
+    // admins may write it.
+    match /channels/{channelId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // meta: small config docs (e.g. meta/categories holds the category list).
+    match /meta/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
     // Deny everything else by default.
     match /{document=**} {
       allow read, write: if false;

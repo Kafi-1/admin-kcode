@@ -7,7 +7,22 @@
 <link rel="stylesheet" href="accounts.css">
 </head>
 <body>
-<div class="app-shell">
+<div id="gateView" class="gate-screen">
+ <section class="gate-card surface">
+  <div class="gate-brand"><span class="brand-symbol">K</span><span><b>KaFi<span class="brand-dot">.</span></b><small>ADMIN</small></span></div>
+  <div class="overline">SECURE ACCESS</div>
+  <h2>Admin sign-in</h2>
+  <p>Sign in with an allow-listed admin account to open the panel.</p>
+  <form id="gateForm" autocomplete="on">
+   <label>Admin email<input id="gateEmail" type="email" required autocomplete="username" placeholder="you@example.com"></label>
+   <label>Password<input id="gatePassword" type="password" required autocomplete="current-password" placeholder="••••••••"></label>
+   <button class="button button-primary" type="submit" id="gateBtn">Sign in <span>→</span></button>
+  </form>
+  <p class="acc-msg" id="gateMsg" hidden></p>
+  <p class="gate-note">Only allow-listed admin emails work. The real gate is Firestore Security Rules.</p>
+ </section>
+</div>
+<div class="app-shell" id="appShell" hidden>
 <aside class="sidebar" id="sidebar">
  <a class="brand" href="#"><span class="brand-symbol">K</span><span><b>KaFi<span class="brand-dot">.</span></b><small>KCODE CONTROL</small></span></a>
  <div class="workspace"><span class="workspace-mark">KC</span><span><b>KCode IPTV</b><small>Playlist workspace</small></span><span class="chevron">⌄</span></div>
@@ -24,10 +39,10 @@
  <div class="nav-caption tools-caption">PLAYLIST</div>
  <button class="nav-link" id="importNav"><span class="nav-icon">↥</span>Import playlist</button>
  <button class="nav-link" id="exportNav"><span class="nav-icon">↧</span>Export playlist</button>
- <div class="sidebar-bottom"><div class="connection"><i></i><span>Browser storage active</span></div><p>Standalone workspace<br>Changes stay on this device.</p><div class="sidebar-foot">KaFi · KCode Admin <span>v2.0</span></div></div>
+ <div class="sidebar-bottom"><div class="connection"><i></i><span>Connected to Firestore</span></div><p>Admin workspace<br>Channels &amp; users sync to the cloud.</p><div class="sidebar-foot">KaFi · KCode Admin <span>v2.0</span></div></div>
 </aside>
 <main class="main">
- <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div class="crumb"><span>WORKSPACE</span><b>/</b><strong id="pageTitle">Dashboard</strong></div><div class="topbar-right"><span class="mode"><i></i> LOCAL MODE</span><button class="button button-primary" id="addTop"><span>＋</span> Add channel</button><div class="avatar">K</div></div></header>
+ <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div class="crumb"><span>WORKSPACE</span><b>/</b><strong id="pageTitle">Dashboard</strong></div><div class="topbar-right"><span class="mode"><i></i> CLOUD MODE</span><button class="button button-primary" id="addTop"><span>＋</span> Add channel</button><button class="button button-outline" id="shellSignOut">Sign out</button><div class="avatar">K</div></div></header>
  <section class="view active" id="overviewView">
   <div class="page-heading"><div><div class="overline">OVERVIEW</div><h1>Good to see you.</h1><p>Here’s what’s happening with your channel library.</p></div><div class="date-chip"><span>◷</span><span id="todayLabel">YOUR WORKSPACE</span></div></div>
   <div class="hero"><div class="hero-copy"><div class="hero-kicker"><span></span> KCODE STREAM MANAGEMENT</div><h2>One place for<br><em>your channel lineup.</em></h2><p>Organize, maintain and export your IPTV playlist with a clean, focused workspace.</p><div class="hero-actions"><button class="button button-gold" id="heroAdd">＋ Add a channel</button><button class="hero-link" data-goto="channels">Open channel library <span>→</span></button></div></div><div class="hero-visual" aria-hidden="true"><div class="visual-ring ring-one"></div><div class="visual-ring ring-two"></div><div class="visual-screen"><div class="screen-top"><i></i><i></i><i></i><span>KCODE / LIVE</span></div><div class="screen-play">▶</div><div class="screen-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="visual-tag">PLAYLIST<br><b>CONTROL</b></div></div></div>
@@ -51,26 +66,9 @@
   <div class="category-summary" id="categorySummary"></div><div class="category-grid" id="categoryGrid"></div>
  </section>
  <section class="view" id="accountsView">
-  <div class="page-heading"><div><div class="overline">FIREBASE BACKEND</div><h1>User accounts</h1><p>Approve, suspend and inspect Kafi IPTV accounts. Tier changes are enforced server-side.</p></div><div class="topbar-right" id="accSessionBar" hidden><span class="mode"><i></i><span id="accWho">—</span></span><button class="button button-outline" id="accSignOut">Sign out</button></div></div>
+  <div class="page-heading"><div><div class="overline">FIREBASE BACKEND</div><h1>User accounts</h1><p>Approve, suspend and inspect Kafi IPTV accounts. Tier changes are enforced server-side.</p></div><div class="topbar-right" id="accSessionBar" hidden><span class="mode"><i></i><span id="accWho">—</span></span></div></div>
 
-  <div id="accGate">
-   <div class="gate-wrap">
-    <section class="surface gate-card">
-     <div class="overline">SECURE ACCESS</div>
-     <h2>Admin sign-in</h2>
-     <p>Sign in with an allow-listed Firebase admin account to manage users.</p>
-     <form id="accLoginForm" autocomplete="on">
-      <label>Admin email<input id="accEmail" type="email" required autocomplete="username" placeholder="you@example.com"></label>
-      <label>Password<input id="accPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></label>
-      <button class="button button-primary" type="submit" id="accLoginBtn">Sign in <span>→</span></button>
-     </form>
-     <p class="acc-msg" id="accLoginMsg" hidden></p>
-     <p class="gate-note">Only allow-listed admin emails work. The real gate is Firestore Security Rules.</p>
-    </section>
-   </div>
-  </div>
-
-  <div id="accDash" hidden>
+  <div id="accDash">
    <div class="stats-grid">
     <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green">◉</span><span class="stat-trend">ACCOUNTS</span></div><strong id="accTotal">0</strong><span class="stat-name">Total accounts</span><small>All registered users</small></article>
     <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green">✓</span><span class="stat-trend">APPROVED</span></div><strong id="accApproved">0</strong><span class="stat-name">Approved</span><small>Unlimited playlists</small></article>
@@ -100,6 +98,6 @@
  <div class="acc-drawer-head"><div><h2 id="accDrawerTitle">User</h2><p id="accDrawerSub"></p></div><button class="close-button" id="accDrawerClose" aria-label="Close">×</button></div>
  <div class="acc-drawer-body" id="accDrawerBody"></div>
 </aside>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 <script type="module" src="accounts.js"></script>
 </body></html>
