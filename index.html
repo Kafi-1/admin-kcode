@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101713"><title>KCode • IPTV Admin</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">K</span><span><b>KCode</b><small>IPTV CONTROL</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav active" data-view="overview"><span>▦</span> Overview</button>
+    <button class="nav" data-view="channels"><span>▤</span> Channels <i id="navCount">0</i></button>
+    <button class="nav" data-view="categories"><span>◫</span> Categories</button>
+    <div class="nav-label spaced">PLAYLIST TOOLS</div>
+    <button class="nav" id="importNav"><span>⇧</span> Import playlist</button>
+    <button class="nav" id="exportNav"><span>⇩</span> Export playlist</button>
+    <div class="sidebar-bottom"><div class="status-dot"></div><span>Local workspace</span><small>Data stays in this browser</small></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><button class="menu-btn" id="menuBtn">☰</button><div><div class="eyebrow">KCODE / IPTV MANAGEMENT</div><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><span class="local-pill"><i></i> LOCAL MODE</span><button class="btn btn-primary" id="addTop">＋ Add channel</button></div></header>
+    <section class="view active" id="overviewView">
+      <div class="welcome"><div><div class="eyebrow light">CONTROL CENTER</div><h2>Your IPTV library,<br><em>under control.</em></h2><p>Manage channels and playlists in one lightweight workspace.</p></div><div class="welcome-art"><div class="orb orb1"></div><div class="orb orb2"></div><div class="screen-icon">▶</div><div class="art-caption">KCODE<br><b>STREAM MANAGER</b></div></div></div>
+      <div class="stats-grid"><article class="stat-card"><span class="stat-icon green">▤</span><span class="stat-label">TOTAL CHANNELS</span><strong id="statChannels">0</strong><small>In your library</small></article><article class="stat-card"><span class="stat-icon gold">◫</span><span class="stat-label">CATEGORIES</span><strong id="statCategories">0</strong><small>Organized groups</small></article><article class="stat-card"><span class="stat-icon blue">◉</span><span class="stat-label">ACTIVE CHANNELS</span><strong id="statActive">0</strong><small>Visible in playlist</small></article><article class="stat-card"><span class="stat-icon violet">⇩</span><span class="stat-label">PLAYLIST EXPORTS</span><strong id="statExports">0</strong><small>This browser session</small></article></div>
+      <div class="content-grid"><section class="panel"><div class="panel-head"><div><h3>Recently added</h3><p>Your latest channel entries</p></div><button class="text-btn" data-goto="channels">View all →</button></div><div id="recentList" class="recent-list"></div></section><section class="panel quick-panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Manage your playlist faster</p></div></div><button class="quick-action" id="quickAdd"><span class="qa-icon">＋</span><span><b>Add a channel</b><small>Create a new channel entry</small></span><strong>→</strong></button><button class="quick-action" id="quickImport"><span class="qa-icon">⇧</span><span><b>Import M3U playlist</b><small>Load an existing playlist file</small></span><strong>→</strong></button><button class="quick-action" id="quickExport"><span class="qa-icon">⇩</span><span><b>Export your library</b><small>Download M3U or JSON</small></span><strong>→</strong></button></section></div>
+      <div class="notice"><span>ⓘ</span><div><b>Local-first management</b><p>Changes are saved in this browser. Export your playlist, then import it into the KCode Android app. This panel does not connect to the app's private Room database.</p></div></div>
+    </section>
+    <section class="view" id="channelsView"><div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="searchInput" placeholder="Search channel name, URL or category..."></div><select id="categoryFilter"><option value="">All categories</option></select><select id="statusFilter"><option value="all">All channels</option><option value="active">Visible only</option><option value="hidden">Hidden only</option></select><button class="btn btn-primary" id="addChannel">＋ Add channel</button></div><section class="panel table-panel"><div class="panel-head"><div><h3>Channel library</h3><p id="channelSub">Manage your IPTV channels</p></div><button class="btn btn-outline" id="exportChannels">Export ↓</button></div><div class="table-scroll"><table><thead><tr><th>CHANNEL</th><th>CATEGORY</th><th>STREAM URL</th><th>STATUS</th><th></th></tr></thead><tbody id="channelRows"></tbody></table></div><div class="empty" id="emptyChannels" hidden><div>▤</div><b>No channels found</b><p>Add a channel or import an M3U playlist.</p><button class="btn btn-primary" id="emptyAdd">＋ Add channel</button></div></section></section>
+    <section class="view" id="categoriesView"><div class="section-intro"><div><h2>Categories</h2><p>Organize channels into easy-to-browse groups.</p></div><button class="btn btn-primary" id="addCategory">＋ Add category</button></div><div class="category-grid" id="categoryGrid"></div></section>
+  </main>
+  <input type="file" id="fileInput" accept=".m3u,.m3u8,.txt,.json,application/json,audio/x-mpegurl" hidden>
+  <div class="modal-backdrop" id="modal" hidden><div class="modal"><div class="modal-head"><div><div class="eyebrow">CHANNEL MANAGEMENT</div><h2 id="modalTitle">Add channel</h2></div><button class="icon-btn" id="closeModal">×</button></div><form id="channelForm"><input type="hidden" id="editId"><label>Channel name<input id="channelName" required maxlength="100" placeholder="e.g. News HD"></label><label>Stream URL<input id="channelUrl" required type="url" placeholder="https://example.com/live.m3u8"></label><div class="form-row"><label>Category<input id="channelCategory" list="categoryOptions" placeholder="General"></label><datalist id="categoryOptions"></datalist><label>Logo URL <small>(optional)</small><input id="channelLogo" type="url" placeholder="https://.../logo.png"></label></div><label class="check-label"><input type="checkbox" id="channelVisible" checked> Visible in exported playlist</label><div class="modal-actions"><button type="button" class="btn btn-outline" id="cancelModal">Cancel</button><button class="btn btn-primary" type="submit">Save channel</button></div></form></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body></html>
