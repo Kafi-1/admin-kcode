@@ -14,7 +14,7 @@ service cloud.firestore {
     function isAdminEmail() {
       return request.auth != null
         && request.auth.token.email in [
-          "REPLACE_WITH_ADMIN_EMAIL"
+          "me@kafi.dev.bd"
         ];
     }
     function isAdminClaim() {

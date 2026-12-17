@@ -16,4 +16,4 @@ export const firebaseConfig = {
 
 // Emails allowed to use the Accounts view. Leave the placeholder (or empty) to
 // rely purely on Firestore Security Rules. Replace with your admin email(s).
-export const ADMIN_EMAILS = ["REPLACE_WITH_ADMIN_EMAIL"];
+export const ADMIN_EMAILS = ["me@kafi.dev.bd"];
