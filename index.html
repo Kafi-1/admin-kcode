@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101b15"><title>KaFi • KCode Control</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="accounts.css">
 </head>
 <body>
 <div class="app-shell">
@@ -15,6 +16,10 @@
   <button class="nav-link active" data-view="overview"><span class="nav-icon">◫</span>Dashboard</button>
   <button class="nav-link" data-view="channels"><span class="nav-icon">▤</span>Channel library <span class="nav-count" id="navCount">0</span></button>
   <button class="nav-link" data-view="categories"><span class="nav-icon">▦</span>Categories</button>
+ </nav>
+ <div class="nav-caption tools-caption">ACCOUNTS</div>
+ <nav>
+  <button class="nav-link" data-view="accounts"><span class="nav-icon">◉</span>Accounts <span class="nav-count" id="accountNavCount">–</span></button>
  </nav>
  <div class="nav-caption tools-caption">PLAYLIST</div>
  <button class="nav-link" id="importNav"><span class="nav-icon">↥</span>Import playlist</button>
@@ -45,10 +50,56 @@
   <div class="page-heading"><div><div class="overline">LIBRARY ORGANIZATION</div><h1>Categories</h1><p>Create and manage the groups used to organize your channels.</p></div><button class="button button-primary" id="addCategory">＋ New category</button></div>
   <div class="category-summary" id="categorySummary"></div><div class="category-grid" id="categoryGrid"></div>
  </section>
+ <section class="view" id="accountsView">
+  <div class="page-heading"><div><div class="overline">FIREBASE BACKEND</div><h1>User accounts</h1><p>Approve, suspend and inspect Kafi IPTV accounts. Tier changes are enforced server-side.</p></div><div class="topbar-right" id="accSessionBar" hidden><span class="mode"><i></i><span id="accWho">—</span></span><button class="button button-outline" id="accSignOut">Sign out</button></div></div>
+
+  <div id="accGate">
+   <div class="gate-wrap">
+    <section class="surface gate-card">
+     <div class="overline">SECURE ACCESS</div>
+     <h2>Admin sign-in</h2>
+     <p>Sign in with an allow-listed Firebase admin account to manage users.</p>
+     <form id="accLoginForm" autocomplete="on">
+      <label>Admin email<input id="accEmail" type="email" required autocomplete="username" placeholder="you@example.com"></label>
+      <label>Password<input id="accPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></label>
+      <button class="button button-primary" type="submit" id="accLoginBtn">Sign in <span>→</span></button>
+     </form>
+     <p class="acc-msg" id="accLoginMsg" hidden></p>
+     <p class="gate-note">Only allow-listed admin emails work. The real gate is Firestore Security Rules.</p>
+    </section>
+   </div>
+  </div>
+
+  <div id="accDash" hidden>
+   <div class="stats-grid">
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green">◉</span><span class="stat-trend">ACCOUNTS</span></div><strong id="accTotal">0</strong><span class="stat-name">Total accounts</span><small>All registered users</small></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green">✓</span><span class="stat-trend">APPROVED</span></div><strong id="accApproved">0</strong><span class="stat-name">Approved</span><small>Unlimited playlists</small></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-gold">◷</span><span class="stat-trend">PENDING</span></div><strong id="accPending">0</strong><span class="stat-name">Pending</span><small>Awaiting approval</small></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-violet">⊘</span><span class="stat-trend">SUSPENDED</span></div><strong id="accSuspended">0</strong><span class="stat-name">Suspended</span><small>Access revoked</small></article>
+   </div>
+   <div class="toolbar" style="margin-top:15px">
+    <label class="search-box"><span>⌕</span><input id="accSearch" placeholder="Search by email or UID..." autocomplete="off"></label>
+    <select id="accTierFilter" aria-label="Filter tier"><option value="">All tiers</option><option value="GUEST">Guest</option><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="SUSPENDED">Suspended</option></select>
+    <button class="button button-outline" id="accRefresh">↻ Refresh</button>
+   </div>
+   <p class="acc-msg" id="accDashMsg" hidden></p>
+   <section class="surface table-surface">
+    <div class="table-heading"><div><h3>Accounts <span class="count-badge" id="accCount">0</span></h3><p>Change a tier to approve or suspend a user</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>EMAIL</th><th>TIER</th><th>CREATED</th><th>UID</th><th class="actions-head">ACTIONS</th></tr></thead><tbody id="accRows"></tbody></table></div>
+    <div class="empty-state" id="accEmpty" hidden><div class="empty-symbol">◉</div><h3>No accounts</h3><p>Nothing matches this filter yet.</p></div>
+   </section>
+  </div>
+ </section>
  <footer class="main-footer"><span>KaFi <b>·</b> KCode Control</span><span>Local-first playlist management</span></footer>
 </main></div>
 <input type="file" id="fileInput" accept=".m3u,.m3u8,.txt,.json,application/json" hidden>
 <div class="modal-backdrop" id="modal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="overline">CHANNEL DETAILS</div><h2 id="modalTitle">Add channel</h2><p>Enter the stream information below.</p></div><button class="close-button" id="closeModal" aria-label="Close">×</button></div><form id="channelForm"><input type="hidden" id="editId"><label>Channel name <span class="required">*</span><input id="channelName" required maxlength="100" placeholder="e.g. News HD"></label><label>Stream URL <span class="required">*</span><input id="channelUrl" required type="url" placeholder="https://server.com/live/channel.m3u8"></label><div class="form-grid"><label>Category<input id="channelCategory" list="categoryOptions" maxlength="60" placeholder="General"><datalist id="categoryOptions"></datalist></label><label>Logo URL <span class="optional">OPTIONAL</span><input id="channelLogo" type="url" placeholder="https://.../logo.png"></label></div><label class="visibility-option"><input type="checkbox" id="channelVisible" checked><span><b>Include in playlist</b><small>Visible channels are included when exporting M3U.</small></span></label><div class="modal-footer"><button type="button" class="button button-outline" id="cancelModal">Cancel</button><button class="button button-primary" type="submit">Save channel <span>→</span></button></div></form></section></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="acc-drawer-backdrop" id="accDrawerBackdrop" hidden></div>
+<aside class="acc-drawer" id="accDrawer" hidden>
+ <div class="acc-drawer-head"><div><h2 id="accDrawerTitle">User</h2><p id="accDrawerSub"></p></div><button class="close-button" id="accDrawerClose" aria-label="Close">×</button></div>
+ <div class="acc-drawer-body" id="accDrawerBody"></div>
+</aside>
 <script src="app.js"></script>
+<script type="module" src="accounts.js"></script>
 </body></html>

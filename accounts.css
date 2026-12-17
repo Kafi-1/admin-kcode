@@ -1,0 +1,42 @@
+/* Accounts view — Firebase user/tier management. Matches the KaFi KCode theme. */
+
+.gate-wrap{display:flex;justify-content:center;padding:6px 0 10px}
+.gate-card{width:min(420px,100%);padding:26px 26px 22px}
+.gate-card h2{font:800 22px Manrope;margin:8px 0 5px;letter-spacing:-.6px}
+.gate-card>p{font-size:11px;color:#8a968e;margin:0 0 16px}
+.gate-card form label{display:block;font-size:10px;font-weight:700;color:#59675e;margin:12px 0}
+.gate-card input{display:block;width:100%;height:42px;margin-top:6px;padding:0 11px;border:1px solid #e1e8e1;border-radius:7px;font-size:11px;outline-color:#8eb69b}
+.gate-card .button-primary{width:100%;justify-content:center;margin-top:16px}
+.gate-note{font-size:9px;color:#9aa49d;margin:14px 0 0;line-height:1.6}
+
+.acc-msg{margin:12px 0;padding:10px 12px;border-radius:7px;font-size:10px;font-weight:600}
+.acc-msg.error{background:#fbeceb;color:#a3402f;border:1px solid #f0d3ce}
+.acc-msg.info{background:#eef4ef;color:#3e704f;border:1px solid #d7e6da}
+
+/* Tier pill */
+.acc-tier{display:inline-flex;align-items:center;gap:5px;font-size:8px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:20px}
+.acc-tier.GUEST{background:#eef0ef;color:#66736a}
+.acc-tier.PENDING{background:#faf1dd;color:#9a7c38}
+.acc-tier.APPROVED{background:#e8f4ec;color:#2c7248}
+.acc-tier.SUSPENDED{background:#fbe9e7;color:#a3402f}
+
+.acc-tier-select{height:32px;border:1px solid #e4eae4;background:#fff;border-radius:6px;padding:0 8px;color:#59675e;font-size:9px}
+.acc-uid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;color:#89958d}
+.acc-row-actions{display:flex;gap:5px;justify-content:flex-end}
+
+/* Drawer */
+.acc-drawer-backdrop{position:fixed;inset:0;background:#0c17108a;z-index:40}
+.acc-drawer{position:fixed;top:0;right:0;height:100%;width:min(460px,94vw);background:#fff;z-index:41;display:flex;flex-direction:column;box-shadow:-20px 0 60px #0003}
+.acc-drawer-head{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 20px 14px;border-bottom:1px solid #eef2ee}
+.acc-drawer-head h2{font:800 17px Manrope;margin:0 0 4px}
+.acc-drawer-head p{font-size:10px;color:#89958d;margin:0;word-break:break-all}
+.acc-drawer-body{padding:18px 20px;overflow:auto}
+.acc-section{margin-bottom:22px}
+.acc-section h3{font:700 10px 'DM Sans';letter-spacing:1px;color:#909c93;text-transform:uppercase;margin:0 0 10px}
+.acc-list-item{padding:11px 13px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;background:#fafcfa}
+.acc-list-item b{font-size:11px;color:#26372b}
+.acc-list-item .sub{font-size:9px;color:#89958d;margin-top:3px}
+
+/* Session bar in the page heading */
+#accSessionBar{gap:12px}
+#accSessionBar .mode i{margin-right:6px}
