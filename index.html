@@ -26,6 +26,7 @@
 
 <!-- ============ App shell ============ -->
 <div class="app-shell" id="appShell" hidden>
+<div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 <aside class="sidebar" id="sidebar">
  <a class="brand" href="#"><span class="brand-symbol">K</span><span><b>KaFi<span class="brand-dot">.</span></b><small>KCODE CONTROL</small></span></a>
  <div class="workspace"><span class="workspace-mark">KC</span><span><b>KCode IPTV</b><small>Admin workspace</small></span><span class="chevron">⌄</span></div>
@@ -54,10 +55,10 @@
 
  <!-- Cloud library (read-only) -->
  <section class="view" id="cloudView">
-  <div class="page-heading"><div><div class="overline">CLOUD DATA</div><h1>Cloud library</h1><p>Playlist credentials synced from users' devices. Read-only — channels are not stored in the cloud.</p></div></div>
+  <div class="page-heading"><div><div class="overline">CLOUD DATA</div><h1>Cloud library</h1><p>Playlist credentials synced from users' devices — passwords and MACs included. Copy, edit or delete an entry at any time.</p></div></div>
   <div class="toolbar"><label class="search-box"><span>⌕</span><input id="cloudSearch" placeholder="Search playlists, users, URLs, credentials..." autocomplete="off"></label><select id="cloudUserFilter" aria-label="Filter user"><option value="">All users</option></select><button class="button button-outline" id="cloudRefresh">↻ Refresh</button></div>
   <p class="acc-msg" id="cloudMsg" hidden></p>
-  <section class="surface table-surface"><div class="table-heading"><div><h3>Synced playlists <span class="count-badge" id="cloudCount">0</span></h3><p id="cloudSub">Across all users</p></div></div><div class="table-wrap"><table><thead><tr><th>USER</th><th>PLAYLIST</th><th>TYPE</th><th>SERVER / SOURCE</th><th>USERNAME</th><th>PASSWORD</th><th>MAC</th></tr></thead><tbody id="cloudRows"></tbody></table></div><div class="empty-state" id="cloudEmpty" hidden><div class="empty-symbol">▤</div><h3>No cloud playlists yet</h3><p>They appear after a user signs in to the app and syncs a playlist.</p></div></section>
+  <section class="surface table-surface"><div class="table-heading"><div><h3>Synced playlists <span class="count-badge" id="cloudCount">0</span></h3><p id="cloudSub">Across all users</p></div></div><div class="table-wrap"><table><thead><tr><th>USER</th><th>PLAYLIST</th><th>TYPE</th><th>SERVER / SOURCE</th><th>USERNAME</th><th>PASSWORD</th><th>MAC</th><th class="actions-head">ACTIONS</th></tr></thead><tbody id="cloudRows"></tbody></table></div><div class="empty-state" id="cloudEmpty" hidden><div class="empty-symbol">▤</div><h3>No cloud playlists yet</h3><p>They appear after a user signs in to the app and syncs a playlist.</p></div></section>
  </section>
 
  <!-- Users / accounts -->
@@ -76,6 +77,19 @@
 
  <footer class="main-footer"><span>KaFi <b>·</b> KCode Control</span><span>Admin · Firebase-backed</span></footer>
 </main></div>
+
+<!-- ============ Edit playlist modal ============ -->
+<div class="modal-backdrop" id="editBackdrop" hidden>
+ <section class="modal" id="editCard" hidden>
+  <div class="modal-head"><div><div class="overline">PLAYLIST</div><h2>Edit playlist</h2><p id="editSub"></p></div><button class="close-button" id="editClose" aria-label="Close">×</button></div>
+  <label>Playlist name<input id="editName" type="text" maxlength="60" autocomplete="off"></label>
+  <label>Server / source URL<input id="editSource" type="text" autocomplete="off"></label>
+  <label>Username<input id="editUsername" type="text" autocomplete="off"></label>
+  <label>Password <span class="optional">LEAVE BLANK TO KEEP</span><input id="editPassword" type="password" autocomplete="new-password"></label>
+  <label>MAC address <span class="optional">LEAVE BLANK TO KEEP</span><input id="editMac" type="text" autocomplete="off"></label>
+  <div class="modal-footer"><button class="button button-outline" id="editCancel">Cancel</button><button class="button button-primary" id="editSave">Save changes</button></div>
+ </section>
+</div>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="acc-drawer-backdrop" id="accDrawerBackdrop" hidden></div>

@@ -47,6 +47,23 @@
 .acc-list-item b{font-size:11px;color:#26372b}
 .acc-list-item .sub{font-size:9px;color:#89958d;margin-top:3px}
 
+/* Cloud library row actions */
+.cell-actions{display:flex;gap:5px;justify-content:flex-end}
+.mini-btn{border:1px solid #e6ece6;background:#fff;color:#4b6b58;border-radius:5px;padding:6px 9px;font-size:9px;font-weight:600;white-space:nowrap}
+.mini-btn:hover{border-color:#9dbba4;color:#286b48;background:#f4faf5}
+.mini-btn.danger{color:#a3402f;border-color:#f0d8d3}
+.mini-btn.danger:hover{background:#fdf1ef;border-color:#ddb0a6;color:#8d3323}
+.muted{color:#b3bdb5}
+
+/* Mobile sidebar backdrop (only shown while the drawer is open) */
+.sidebar-backdrop{position:fixed;inset:0;background:#0c17108a;z-index:19}
+@media(min-width:721px){.sidebar-backdrop{display:none!important}}
+
+/* Edit playlist modal fields */
+#editCard label{display:block;font-size:10px;font-weight:700;color:#59675e;margin:0 0 12px}
+#editCard input{display:block;width:100%;height:39px;margin-top:6px;padding:0 10px;border:1px solid #e1e8e1;border-radius:6px;outline-color:#8eb69b;font-size:10px}
+#editCard .optional{float:right;color:#a0aaa2;font-size:8px;letter-spacing:.8px;font-weight:400}
+
 /* Session bar in the page heading */
 #accSessionBar{gap:12px}
 #accSessionBar .mode i{margin-right:6px}

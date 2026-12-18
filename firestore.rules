@@ -54,15 +54,19 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isAdmin();
       allow write: if isOwner(uid);
 
+      // Playlist credentials (name/type/source/username/password/mac). The
+      // owner's app writes these; admins may also edit or delete a cloud
+      // backup from the panel.
       match /playlists/{playlistId} {
         allow read: if isOwner(uid) || isAdmin();
-        allow write: if isOwner(uid);
+        allow write: if isOwner(uid) || isAdmin();
 
-        // Channels the app syncs under each playlist. Admins may read them in
-        // the Cloud library view; only the owner writes them.
+        // Legacy channel docs under a playlist. The app no longer writes them
+        // (channels stay on the device) but still cleans them up, and admins
+        // can remove leftovers when deleting a playlist.
         match /channels/{channelId} {
           allow read: if isOwner(uid) || isAdmin();
-          allow write: if isOwner(uid);
+          allow write: if isOwner(uid) || isAdmin();
         }
       }
 

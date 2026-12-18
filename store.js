@@ -19,6 +19,7 @@ import {
   doc,
   setDoc,
   updateDoc,
+  deleteDoc,
   writeBatch,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -144,6 +145,19 @@ export async function loadCloudLibrary() {
     users.push({ uid: a.uid, email: a.email, name: a.name, tier: a.tier, playlists });
   }
   return { users, totalPlaylists };
+}
+
+// Admin edit: patches only the supplied fields on one playlist doc.
+export async function updateUserPlaylist(uid, playlistId, patch) {
+  await updateDoc(doc(db, "users", uid, "playlists", playlistId), {
+    ...patch,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+// Admin delete: removes the cloud backup entry (the device copy is untouched).
+export async function deleteUserPlaylist(uid, playlistId) {
+  await deleteDoc(doc(db, "users", uid, "playlists", playlistId));
 }
 
 export function firestoreError(err) {

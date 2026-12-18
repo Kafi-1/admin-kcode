@@ -2,7 +2,10 @@
 // Cloud library (channels users synced from the app). The admin does not author
 // channels here; users manage their own channels in the KCode Android app.
 
-import { watchAuth, login, logout, authError, loadCloudLibrary, firestoreError } from "./store.js";
+import {
+  watchAuth, login, logout, authError, loadCloudLibrary, firestoreError,
+  updateUserPlaylist, deleteUserPlaylist
+} from "./store.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,12 +16,19 @@ let loading = false;
 function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400); }
 
+// Mobile drawer: the sidebar slides in over the page, with a backdrop that
+// captures taps so the menu can always be closed by tapping outside it.
+function setMenu(open) {
+  $('sidebar').classList.toggle('open', open);
+  $('sidebarBackdrop').hidden = !open;
+}
+
 function setView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   $(name + 'View').classList.add('active');
   document.querySelectorAll('.nav-link[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   $('pageTitle').textContent = { overview: 'Dashboard', accounts: 'User accounts', cloud: 'Cloud library' }[name] || 'Dashboard';
-  $('sidebar').classList.remove('open');
+  setMenu(false);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -70,6 +80,8 @@ function cloudRows() {
       const hay = [p.name, p.type, p.source, p.username, p.mac, u.email, u.name].join(' ').toLowerCase();
       if (term && !hay.includes(term)) continue;
       rows.push({
+        uid: u.uid,
+        id: p.id,
         email: u.email || u.name || u.uid,
         name: p.name || '(untitled playlist)',
         type: p.type || '',
@@ -83,17 +95,136 @@ function cloudRows() {
   return rows;
 }
 
+let cloudRowsCache = [];
+
+function dash(v) { return v ? esc(v) : '<span class="muted">—</span>'; }
+
 function renderCloud() {
   const rows = cloudRows();
+  cloudRowsCache = rows;
   $('cloudCount').textContent = rows.length;
   $('cloudSub').textContent = `${cloudUsers.length} user${cloudUsers.length === 1 ? '' : 's'} · ${rows.length} playlist${rows.length === 1 ? '' : 's'} shown`;
   $('cloudEmpty').hidden = rows.length > 0;
-  $('cloudRows').innerHTML = rows.map(r =>
+  $('cloudRows').innerHTML = rows.map((r, i) =>
     `<tr><td>${esc(r.email)}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.type)}</td>` +
-    `<td class="url-cell" title="${esc(r.source)}">${esc(r.source)}</td>` +
-    `<td>${esc(r.username)}</td><td class="url-cell">${esc(r.password)}</td><td>${esc(r.mac)}</td></tr>`
+    `<td class="url-cell" title="${esc(r.source)}">${dash(r.source)}</td>` +
+    `<td>${dash(r.username)}</td><td class="url-cell">${dash(r.password)}</td><td>${dash(r.mac)}</td>` +
+    `<td class="cell-actions">` +
+      `<button class="mini-btn" data-act="copy" data-row="${i}">Copy</button>` +
+      `<button class="mini-btn" data-act="edit" data-row="${i}">Edit</button>` +
+      `<button class="mini-btn danger" data-act="del" data-row="${i}">Delete</button>` +
+    `</td></tr>`
   ).join('');
 }
+
+// ---- Row actions: copy / edit / delete -----------------------------------
+function credsText(r) {
+  return [
+    "Playlist: " + r.name,
+    "Type: " + (r.type || "—"),
+    r.source ? "Server URL: " + r.source : null,
+    r.username ? "Username: " + r.username : null,
+    r.password ? "Password: " + r.password : null,
+    r.mac ? "MAC: " + r.mac : null,
+    "User: " + r.email,
+  ].filter(Boolean).join("\n");
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied to clipboard');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('Copied to clipboard'); }
+    catch (err) { toast('Copy failed'); }
+    ta.remove();
+  }
+}
+
+$('cloudRows').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const row = cloudRowsCache[Number(btn.dataset.row)];
+  if (!row) return;
+  if (btn.dataset.act === 'copy') copyText(credsText(row));
+  else if (btn.dataset.act === 'edit') openEditPlaylist(row);
+  else if (btn.dataset.act === 'del') deletePlaylist(row);
+});
+
+// ---- Edit modal ----------------------------------------------------------
+let editTarget = null;
+
+function openEditPlaylist(r) {
+  editTarget = r;
+  $('editSub').textContent = r.email + ' · ' + (r.type || 'playlist');
+  $('editName').value = r.name;
+  $('editSource').value = r.source;
+  $('editUsername').value = r.username;
+  $('editPassword').value = '';
+  $('editMac').value = '';
+  $('editBackdrop').hidden = false;
+  $('editCard').hidden = false;
+}
+
+function closeEditPlaylist() {
+  editTarget = null;
+  $('editBackdrop').hidden = true;
+  $('editCard').hidden = true;
+}
+
+async function saveEditPlaylist() {
+  if (!editTarget) return;
+  const patch = {};
+  const name = $('editName').value.trim();
+  const source = $('editSource').value.trim();
+  const username = $('editUsername').value.trim();
+  const password = $('editPassword').value;
+  const mac = $('editMac').value.trim();
+  if (name) patch.name = name;
+  if (source !== (editTarget.source || '')) patch.source = source;
+  if (username !== (editTarget.username || '')) patch.username = username;
+  if (password) patch.password = password;
+  if (mac) patch.mac = mac;
+  if (Object.keys(patch).length === 0) { closeEditPlaylist(); return; }
+  $('editSave').disabled = true;
+  try {
+    await updateUserPlaylist(editTarget.uid, editTarget.id, patch);
+    toast('Playlist updated');
+    closeEditPlaylist();
+    await loadCloud();
+  } catch (err) {
+    toast(firestoreError(err));
+  } finally {
+    $('editSave').disabled = false;
+  }
+}
+
+async function deletePlaylist(r) {
+  if (!window.confirm(`Delete playlist "${r.name}" for ${r.email}?\nThis removes the cloud backup entry only.`)) return;
+  try {
+    await deleteUserPlaylist(r.uid, r.id);
+    toast('Playlist deleted');
+    await loadCloud();
+  } catch (err) {
+    toast(firestoreError(err));
+  }
+}
+
+$('editCancel').addEventListener('click', closeEditPlaylist);
+$('editClose').addEventListener('click', closeEditPlaylist);
+$('editBackdrop').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeEditPlaylist(); });
+$('editSave').addEventListener('click', saveEditPlaylist);
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  closeEditPlaylist();
+  setMenu(false);
+});
 
 $('cloudSearch').addEventListener('input', renderCloud);
 $('cloudUserFilter').addEventListener('change', renderCloud);
@@ -104,7 +235,8 @@ $('refreshTop').addEventListener('click', () => { loadCloud(); });
 // Navigation
 // ---------------------------------------------------------------------------
 document.querySelectorAll('.nav-link[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-$('menuBtn').onclick = () => $('sidebar').classList.toggle('open');
+$('menuBtn').addEventListener('click', () => setMenu(!$('sidebar').classList.contains('open')));
+$('sidebarBackdrop').addEventListener('click', () => setMenu(false));
 $('todayLabel').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date()).toUpperCase();
 
 // ---------------------------------------------------------------------------
