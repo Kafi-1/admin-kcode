@@ -40,10 +40,18 @@ service cloud.firestore {
       allow create: if isAdmin()
         || (isOwner(uid) && request.resource.data.tier in ['GUEST', 'PENDING']);
 
-      // No self-promotion: clients can't change their own tier. Admins can set
-      // any tier — this is the panel's approve/suspend action.
+      // No self-promotion: clients can't change their own tier, and the
+      // hasOnly() list keeps testerAccess / finderAccess admin-only too. The
+      // app may only add the verification-request timestamps. Admins can set
+      // any field — that is the panel's approve/suspend/verify action.
       allow update: if isAdmin()
-        || (isOwner(uid) && request.resource.data.tier == resource.data.tier);
+        || (isOwner(uid)
+            && request.resource.data.tier == resource.data.tier
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly([
+                   'email', 'name', 'updatedAt',
+                   'testerRequestedAt', 'finderRequestedAt'
+                 ]));
 
       allow delete: if isAdmin();
     }
@@ -85,8 +93,10 @@ service cloud.firestore {
     }
 
     // meta: small config docs (e.g. meta/categories holds the category list).
+    // meta/app_config drives the app's remote force-update freeze and must be
+    // readable before sign-in; it holds no secrets.
     match /meta/{docId} {
-      allow read: if isSignedIn();
+      allow read: if docId == 'app_config' || isSignedIn();
       allow write: if isAdmin();
     }
 

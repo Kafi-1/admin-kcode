@@ -64,6 +64,27 @@
 #editCard input{display:block;width:100%;height:39px;margin-top:6px;padding:0 10px;border:1px solid #e1e8e1;border-radius:6px;outline-color:#8eb69b;font-size:10px}
 #editCard .optional{float:right;color:#a0aaa2;font-size:8px;letter-spacing:.8px;font-weight:400}
 
+/* Verification toggles (accounts table) */
+.verify-actions{display:flex;gap:4px}
+.verify-btn{border:1px solid #e6ece6;background:#fff;color:#7d8a80;border-radius:5px;padding:5px 7px;font-size:9px;font-weight:600;white-space:nowrap}
+.verify-btn:hover{border-color:#9dbba4;color:#286b48}
+.verify-btn.on{background:#e8f4ec;border-color:#bcdcc6;color:#2c7248}
+.verify-btn.req{border-color:#e9d9ac;background:#fdf7e7;color:#9a7c38}
+.verify-btn:disabled{opacity:.6}
+
+/* App control form */
+.appcfg-surface{padding:0;overflow:hidden}
+.appcfg-form{padding:4px 18px 18px;display:grid;gap:4px}
+.appcfg-form label{display:block;font-size:10px;font-weight:700;color:#59675e;margin:0 0 10px}
+.appcfg-form input[type=url],.appcfg-form input[type=text],.appcfg-form input[type=number],.appcfg-form textarea{display:block;width:100%;margin-top:6px;padding:0 10px;border:1px solid #e1e8e1;border-radius:6px;outline-color:#8eb69b;font-size:10px}
+.appcfg-form input[type=url],.appcfg-form input[type=text],.appcfg-form input[type=number]{height:39px}
+.appcfg-form textarea{padding:9px 10px;resize:vertical;font-family:inherit}
+.appcfg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.appcfg-check{display:flex!important;align-items:center;gap:9px;padding:11px;background:#f7faf7;border:1px solid #edf2ed;border-radius:7px}
+.appcfg-check input{accent-color:var(--green);width:auto!important}
+.appcfg-actions{display:flex;justify-content:flex-end;margin-top:6px}
+@media(max-width:720px){.appcfg-grid{grid-template-columns:1fr}}
+
 /* Session bar in the page heading */
 #accSessionBar{gap:12px}
 #accSessionBar .mode i{margin-right:6px}

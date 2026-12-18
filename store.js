@@ -116,6 +116,28 @@ export async function setTier(uid, tier) {
   await updateDoc(doc(db, "accounts", uid), { tier, updatedAt: serverTimestamp() });
 }
 
+// Verification grants: testerAccess unlocks the Testing Center, finderAccess
+// unlocks the Stream Finder. The app can only request; the panel grants.
+export async function setAccess(uid, patch) {
+  await updateDoc(doc(db, "accounts", uid), { ...patch, updatedAt: serverTimestamp() });
+}
+
+// ---------------------------------------------------------------------------
+// App control — remote force-update config read by the Android app on launch.
+// ---------------------------------------------------------------------------
+export async function loadAppConfig() {
+  const snap = await getDoc(doc(db, "meta", "app_config"));
+  return snap.exists() ? snap.data() : {};
+}
+
+export async function saveAppConfig(config) {
+  await setDoc(
+    doc(db, "meta", "app_config"),
+    { ...config, updatedAt: serverTimestamp() },
+    { merge: true }
+  );
+}
+
 export async function loadSubcollection(uid, sub) {
   const snap = await getDocs(collection(db, "users", uid, sub));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));

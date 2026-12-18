@@ -4,7 +4,7 @@
 
 import {
   watchAuth, login, logout, authError, loadCloudLibrary, firestoreError,
-  updateUserPlaylist, deleteUserPlaylist
+  updateUserPlaylist, deleteUserPlaylist, loadAppConfig, saveAppConfig
 } from "./store.js";
 
 const $ = (id) => document.getElementById(id);
@@ -27,8 +27,11 @@ function setView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   $(name + 'View').classList.add('active');
   document.querySelectorAll('.nav-link[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name));
-  $('pageTitle').textContent = { overview: 'Dashboard', accounts: 'User accounts', cloud: 'Cloud library' }[name] || 'Dashboard';
+  $('pageTitle').textContent = {
+    overview: 'Dashboard', accounts: 'User accounts', cloud: 'Cloud library', appcontrol: 'App control'
+  }[name] || 'Dashboard';
   setMenu(false);
+  if (name === 'appcontrol') loadAppControl();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -230,6 +233,66 @@ $('cloudSearch').addEventListener('input', renderCloud);
 $('cloudUserFilter').addEventListener('change', renderCloud);
 $('cloudRefresh').addEventListener('click', loadCloud);
 $('refreshTop').addEventListener('click', () => { loadCloud(); });
+
+// ---------------------------------------------------------------------------
+// App control — remote force update / freeze
+// ---------------------------------------------------------------------------
+function appConfigStatus(cfg) {
+  const min = Number(cfg.minVersionCode || 0);
+  if (cfg.forceUpdate === true && min > 0) {
+    return `Active — app versions below versionCode ${min} are frozen until updated.`;
+  }
+  return 'Inactive — no app version is blocked right now.';
+}
+
+async function loadAppControl() {
+  $('appcfgStatus').textContent = 'Loading…';
+  try {
+    const cfg = await loadAppConfig();
+    $('appcfgUrl').value = cfg.updateUrl || '';
+    $('appcfgLatestName').value = cfg.latestVersionName || '';
+    $('appcfgLatestCode').value = cfg.latestVersionCode || '';
+    $('appcfgMinCode').value = cfg.minVersionCode || '';
+    $('appcfgForce').checked = cfg.forceUpdate === true;
+    $('appcfgMessage').value = cfg.message || '';
+    $('appcfgStatus').textContent = appConfigStatus(cfg);
+  } catch (e) {
+    $('appcfgStatus').textContent = firestoreError(e);
+  }
+}
+
+async function saveAppControl() {
+  const num = (id) => {
+    const v = $(id).value.trim();
+    return v === '' ? 0 : Number(v);
+  };
+  const latestCode = num('appcfgLatestCode');
+  const minCode = num('appcfgMinCode');
+  if (!Number.isInteger(latestCode) || latestCode < 0 || !Number.isInteger(minCode) || minCode < 0) {
+    toast('Version codes must be whole numbers');
+    return;
+  }
+  const cfg = {
+    updateUrl: $('appcfgUrl').value.trim(),
+    latestVersionName: $('appcfgLatestName').value.trim(),
+    latestVersionCode: latestCode,
+    minVersionCode: minCode,
+    forceUpdate: $('appcfgForce').checked,
+    message: $('appcfgMessage').value.trim()
+  };
+  $('appcfgSave').disabled = true;
+  try {
+    await saveAppConfig(cfg);
+    toast('App control saved');
+    await loadAppControl();
+  } catch (e) {
+    toast(firestoreError(e));
+  } finally {
+    $('appcfgSave').disabled = false;
+  }
+}
+
+$('appcfgSave').addEventListener('click', saveAppControl);
 
 // ---------------------------------------------------------------------------
 // Navigation

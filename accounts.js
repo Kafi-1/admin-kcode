@@ -1,7 +1,7 @@
 // Accounts view — Firebase user/tier management. Relies on the panel-wide auth
 // gate in app.js: by the time this view is reachable, an admin is signed in.
 
-import { watchAuth, loadAccounts, setTier, loadSubcollection, firestoreError } from "./store.js";
+import { watchAuth, loadAccounts, setTier, setAccess, loadSubcollection, firestoreError } from "./store.js";
 
 const TIERS = ["GUEST", "PENDING", "APPROVED", "SUSPENDED"];
 const $ = (id) => document.getElementById(id);
@@ -63,7 +63,12 @@ function renderTable() {
       `<td><span class="acc-tier ${tier}">${tier}</span></td>` +
       `<td>${fmtDate(a.createdAt)}</td>` +
       `<td class="acc-uid">${esc(shortUid(a.uid))}</td>` +
+      `<td><div class="verify-actions"></div></td>` +
       `<td><div class="row-actions acc-row-actions"></div></td>`;
+
+    const verify = tr.querySelector(".verify-actions");
+    verify.appendChild(verifyButton(a, "testerAccess", "testerRequestedAt", "Tester"));
+    verify.appendChild(verifyButton(a, "finderAccess", "finderRequestedAt", "Finder"));
 
     const actions = tr.querySelector(".acc-row-actions");
 
@@ -80,6 +85,34 @@ function renderTable() {
 
     body.appendChild(tr);
   }
+}
+
+// Toggle for one verification grant. A trailing dot marks a pending request
+// from the app that the admin has not answered yet.
+function verifyButton(acct, field, requestField, label) {
+  const granted = acct[field] === true;
+  const requested = !granted && acct[requestField] != null;
+  const btn = document.createElement("button");
+  btn.className = "verify-btn" + (granted ? " on" : "") + (requested ? " req" : "");
+  btn.textContent = label + (granted ? " ✓" : (requested ? " •" : ""));
+  btn.title = granted
+    ? `Remove ${label} access`
+    : requested
+      ? `Requested — click to grant ${label} access`
+      : `Grant ${label} access`;
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    try {
+      await setAccess(acct.uid, { [field]: !granted });
+      acct[field] = !granted;
+      renderTable();
+      dashMsg("info", `${label} access ${granted ? "removed from" : "granted to"} ${acct.email || acct.uid}.`);
+    } catch (e) {
+      dashMsg("error", firestoreError(e));
+      btn.disabled = false;
+    }
+  });
+  return btn;
 }
 
 async function applyTier(uid, tier, selectEl) {
@@ -124,6 +157,13 @@ async function openDrawer(uid) {
     loadSubcollection(uid, "tests").catch(() => []),
   ]);
   $("accDrawerBody").innerHTML =
+    section("Verification", [
+      { label: "Testing Center", granted: acct.testerAccess === true, requestedAt: acct.testerRequestedAt },
+      { label: "Stream Finder", granted: acct.finderAccess === true, requestedAt: acct.finderRequestedAt },
+    ], (v) => ({
+      title: `${v.label}: ${v.granted ? "granted" : "locked"}`,
+      sub: "Request: " + (v.requestedAt ? fmtDate(v.requestedAt) : "none"),
+    })) +
     section(`Playlists (${playlists.length})`, playlists, (p) => ({
       title: p.name || "(untitled playlist)",
       sub: [
