@@ -28,9 +28,9 @@ function setView(name) {
 async function loadCloud() {
   $('cloudMsg').hidden = true;
   try {
-    const { users, totalChannels } = await loadCloudLibrary();
+    const { users, totalPlaylists } = await loadCloudLibrary();
     cloudUsers = users;
-    renderDash(totalChannels);
+    renderDash(totalPlaylists);
     buildUserFilter();
     renderCloud();
   } catch (e) {
@@ -43,20 +43,20 @@ async function loadCloud() {
   }
 }
 
-function renderDash(totalChannels) {
+function renderDash(totalPlaylists) {
   const n = (t) => cloudUsers.filter(u => u.tier === t).length;
   $('kpiUsers').textContent = cloudUsers.length;
   $('kpiApproved').textContent = n('APPROVED');
   $('kpiPending').textContent = n('PENDING');
-  $('kpiChannels').textContent = totalChannels;
-  $('cloudNavCount').textContent = totalChannels;
+  $('kpiChannels').textContent = totalPlaylists;
+  $('cloudNavCount').textContent = totalPlaylists;
 }
 
 function buildUserFilter() {
   const sel = $('cloudUserFilter');
   const prev = sel.value;
   sel.innerHTML = '<option value="">All users</option>' +
-    cloudUsers.map(u => `<option value="${esc(u.uid)}">${esc(u.email || u.uid)}</option>`).join('');
+    cloudUsers.map(u => `<option value="${esc(u.uid)}">${esc(u.email || u.name || u.uid)}</option>`).join('');
   sel.value = cloudUsers.some(u => u.uid === prev) ? prev : '';
 }
 
@@ -67,11 +67,17 @@ function cloudRows() {
   for (const u of cloudUsers) {
     if (uid && u.uid !== uid) continue;
     for (const p of (u.playlists || [])) {
-      for (const c of (p.channels || [])) {
-        const hay = [c.name, c.streamUrl, c.category, u.email, p.name].join(' ').toLowerCase();
-        if (term && !hay.includes(term)) continue;
-        rows.push({ email: u.email || u.uid, playlist: p.name || '(untitled)', channel: c.name || c.streamUrl, category: c.category || '', url: c.streamUrl || '' });
-      }
+      const hay = [p.name, p.type, p.source, p.username, p.mac, u.email, u.name].join(' ').toLowerCase();
+      if (term && !hay.includes(term)) continue;
+      rows.push({
+        email: u.email || u.name || u.uid,
+        name: p.name || '(untitled playlist)',
+        type: p.type || '',
+        source: p.source || '',
+        username: p.username || '',
+        password: p.password || '',
+        mac: p.mac || ''
+      });
     }
   }
   return rows;
@@ -80,10 +86,12 @@ function cloudRows() {
 function renderCloud() {
   const rows = cloudRows();
   $('cloudCount').textContent = rows.length;
-  $('cloudSub').textContent = `${cloudUsers.length} user${cloudUsers.length === 1 ? '' : 's'} · ${rows.length} channel${rows.length === 1 ? '' : 's'} shown`;
+  $('cloudSub').textContent = `${cloudUsers.length} user${cloudUsers.length === 1 ? '' : 's'} · ${rows.length} playlist${rows.length === 1 ? '' : 's'} shown`;
   $('cloudEmpty').hidden = rows.length > 0;
   $('cloudRows').innerHTML = rows.map(r =>
-    `<tr><td>${esc(r.email)}</td><td>${esc(r.playlist)}</td><td><b>${esc(r.channel)}</b></td><td>${esc(r.category)}</td><td class="url-cell" title="${esc(r.url)}">${esc(r.url)}</td></tr>`
+    `<tr><td>${esc(r.email)}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.type)}</td>` +
+    `<td class="url-cell" title="${esc(r.source)}">${esc(r.source)}</td>` +
+    `<td>${esc(r.username)}</td><td class="url-cell">${esc(r.password)}</td><td>${esc(r.mac)}</td></tr>`
   ).join('');
 }
 

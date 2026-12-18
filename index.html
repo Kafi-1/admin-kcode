@@ -47,17 +47,17 @@
    <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green">◉</span><span class="stat-trend">USERS</span></div><strong id="kpiUsers">0</strong><span class="stat-name">Total accounts</span><small>Registered users</small></article>
    <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green">✓</span><span class="stat-trend">APPROVED</span></div><strong id="kpiApproved">0</strong><span class="stat-name">Approved</span><small>Can back up / restore</small></article>
    <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-gold">◷</span><span class="stat-trend">PENDING</span></div><strong id="kpiPending">0</strong><span class="stat-name">Pending</span><small>Awaiting approval</small></article>
-   <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue">▤</span><span class="stat-trend">CHANNELS</span></div><strong id="kpiChannels">0</strong><span class="stat-name">Cloud channels</span><small>Synced from users</small></article>
+   <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue">▤</span><span class="stat-trend">PLAYLISTS</span></div><strong id="kpiChannels">0</strong><span class="stat-name">Cloud playlists</span><small>Credentials synced from users</small></article>
   </div>
-  <div class="integration-note"><span class="note-icon">i</span><div><b>How channels get here</b><p>Users add channels in the KCode Android app and sync them to Firestore. They appear read-only in <b>Cloud library</b>. Approve a user in <b>Users</b> so they can back up and restore.</p></div></div>
+  <div class="integration-note"><span class="note-icon">i</span><div><b>How data gets here</b><p>Users add playlists in the KCode Android app; only playlist credentials (server URL, Xtream user/password, portal MAC, M3U URL) sync to Firestore — never channels. They appear read-only in <b>Cloud library</b>. Approve a user in <b>Users</b> so they can back up and restore.</p></div></div>
  </section>
 
  <!-- Cloud library (read-only) -->
  <section class="view" id="cloudView">
-  <div class="page-heading"><div><div class="overline">CLOUD DATA</div><h1>Cloud library</h1><p>Channels synced from users' devices. Read-only — users manage their own channels in the app.</p></div></div>
-  <div class="toolbar"><label class="search-box"><span>⌕</span><input id="cloudSearch" placeholder="Search channels, users or URLs..." autocomplete="off"></label><select id="cloudUserFilter" aria-label="Filter user"><option value="">All users</option></select><button class="button button-outline" id="cloudRefresh">↻ Refresh</button></div>
+  <div class="page-heading"><div><div class="overline">CLOUD DATA</div><h1>Cloud library</h1><p>Playlist credentials synced from users' devices. Read-only — channels are not stored in the cloud.</p></div></div>
+  <div class="toolbar"><label class="search-box"><span>⌕</span><input id="cloudSearch" placeholder="Search playlists, users, URLs, credentials..." autocomplete="off"></label><select id="cloudUserFilter" aria-label="Filter user"><option value="">All users</option></select><button class="button button-outline" id="cloudRefresh">↻ Refresh</button></div>
   <p class="acc-msg" id="cloudMsg" hidden></p>
-  <section class="surface table-surface"><div class="table-heading"><div><h3>Synced channels <span class="count-badge" id="cloudCount">0</span></h3><p id="cloudSub">Across all users</p></div></div><div class="table-wrap"><table><thead><tr><th>USER</th><th>PLAYLIST</th><th>CHANNEL</th><th>CATEGORY</th><th>STREAM SOURCE</th></tr></thead><tbody id="cloudRows"></tbody></table></div><div class="empty-state" id="cloudEmpty" hidden><div class="empty-symbol">▤</div><h3>No cloud channels yet</h3><p>They appear after a user signs in to the app and syncs.</p></div></section>
+  <section class="surface table-surface"><div class="table-heading"><div><h3>Synced playlists <span class="count-badge" id="cloudCount">0</span></h3><p id="cloudSub">Across all users</p></div></div><div class="table-wrap"><table><thead><tr><th>USER</th><th>PLAYLIST</th><th>TYPE</th><th>SERVER / SOURCE</th><th>USERNAME</th><th>PASSWORD</th><th>MAC</th></tr></thead><tbody id="cloudRows"></tbody></table></div><div class="empty-state" id="cloudEmpty" hidden><div class="empty-symbol">▤</div><h3>No cloud playlists yet</h3><p>They appear after a user signs in to the app and syncs a playlist.</p></div></section>
  </section>
 
  <!-- Users / accounts -->

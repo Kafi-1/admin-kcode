@@ -121,37 +121,29 @@ export async function loadSubcollection(uid, sub) {
 }
 
 // ---------------------------------------------------------------------------
-// Cloud library — the channels users have synced from the app.
+// Cloud library — the playlist credentials users have synced from the app.
+// Channels are never stored in the cloud; each playlist doc holds the source
+// URL / Xtream user+password / portal MAC needed to rebuild it.
 // ---------------------------------------------------------------------------
 export async function loadUserPlaylists(uid) {
   const snap = await getDocs(collection(db, "users", uid, "playlists"));
-  const out = [];
-  for (const d of snap.docs) {
-    let channels = [];
-    try {
-      const cs = await getDocs(collection(db, "users", uid, "playlists", d.id, "channels"));
-      channels = cs.docs.map((c) => ({ id: c.id, ...c.data() }));
-    } catch (e) { channels = []; }
-    out.push({ id: d.id, ...d.data(), channels });
-  }
-  return out;
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
-// Reads every account and (per user) their playlists + channels. Read-only;
-// used by the admin cloud library view. Sequential to keep permission errors
-// isolated per user.
+// Reads every account and (per user) their playlist headers. Read-only; used by
+// the admin cloud library view. Sequential to keep permission errors isolated
+// per user.
 export async function loadCloudLibrary() {
   const accounts = await loadAccounts();
   const users = [];
-  let totalChannels = 0;
+  let totalPlaylists = 0;
   for (const a of accounts) {
     let playlists = [];
     try { playlists = await loadUserPlaylists(a.uid); } catch (e) { playlists = []; }
-    const channels = playlists.reduce((n, p) => n + (p.channels ? p.channels.length : 0), 0);
-    totalChannels += channels;
-    users.push({ uid: a.uid, email: a.email, tier: a.tier, playlists, channelCount: channels });
+    totalPlaylists += playlists.length;
+    users.push({ uid: a.uid, email: a.email, name: a.name, tier: a.tier, playlists });
   }
-  return { users, totalChannels };
+  return { users, totalPlaylists };
 }
 
 export function firestoreError(err) {

@@ -126,11 +126,21 @@ async function openDrawer(uid) {
   $("accDrawerBody").innerHTML =
     section(`Playlists (${playlists.length})`, playlists, (p) => ({
       title: p.name || "(untitled playlist)",
-      sub: [p.type, p.channelCount != null ? p.channelCount + " channels" : null].filter(Boolean).join(" · ") || (p.id || ""),
+      sub: [
+        p.type,
+        p.source ? "URL: " + p.source : null,
+        p.username ? "User: " + p.username : null,
+        p.password ? "Pass: " + p.password : null,
+        p.mac ? "MAC: " + p.mac : null,
+        p.channelCount != null ? p.channelCount + " channels" : null,
+      ].filter(Boolean),
     })) +
     section(`Test history (${tests.length})`, tests, (t) => ({
-      title: t.kind || t.type || "test",
-      sub: [t.status, fmtDate(t.createdAt)].filter(Boolean).join(" · "),
+      title: t.title || t.kind || t.type || "test",
+      sub: [
+        t.success === true ? "success" : (t.success === false ? "failed" : t.status),
+        fmtDate(t.timestamp || t.createdAt),
+      ].filter(Boolean),
     }));
 }
 
@@ -140,7 +150,9 @@ function section(title, items, map) {
   }
   const inner = items.map((it) => {
     const m = map(it);
-    return `<div class="acc-list-item"><b>${esc(m.title)}</b><div class="sub">${esc(m.sub)}</div></div>`;
+    const lines = Array.isArray(m.sub) ? m.sub : [m.sub];
+    const sub = lines.filter(Boolean).map((s) => `<div class="sub">${esc(s)}</div>`).join("");
+    return `<div class="acc-list-item"><b>${esc(m.title)}</b>${sub}</div>`;
   }).join("");
   return `<div class="acc-section"><h3>${esc(title)}</h3>${inner}</div>`;
 }
