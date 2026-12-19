@@ -52,11 +52,15 @@ function pendingRequests() {
 }
 
 function renderRequests() {
-  const list = pendingRequests();
-  const surface = $("accRequestsSurface");
-  surface.hidden = list.length === 0;
-  $("accReqCount").textContent = list.length;
-  $("accRequests").innerHTML = "";
+  const all = pendingRequests();
+  $("requestsNavCount").textContent = all.length;
+  const term = ($("reqSearch")?.value || "").trim().toLowerCase();
+  const list = term
+    ? all.filter((r) => `${r.acct.email || ""} ${r.acct.name || ""} ${r.acct.uid}`.toLowerCase().includes(term))
+    : all;
+  $("reqCount").textContent = list.length;
+  $("reqEmpty").hidden = list.length > 0;
+  $("reqRows").innerHTML = "";
   for (const r of list) {
     const row = document.createElement("div");
     row.className = "request-row";
@@ -64,7 +68,7 @@ function renderRequests() {
     meta.className = "request-meta";
     meta.innerHTML =
       `<b>${esc(r.acct.email || "(no email)")}</b>` +
-      `<span>${esc(r.feature.label)} · requested ${fmtDate(r.at)}</span>`;
+      `<span><em class="req-feature">${esc(r.feature.label)}</em> · requested ${fmtDate(r.at)}</span>`;
     const actions = document.createElement("div");
     actions.className = "request-actions";
     const approve = document.createElement("button");
@@ -77,8 +81,15 @@ function renderRequests() {
     dismiss.addEventListener("click", () => approveRequest(r.acct, r.feature, false, dismiss));
     actions.append(approve, dismiss);
     row.append(meta, actions);
-    $("accRequests").appendChild(row);
+    $("reqRows").appendChild(row);
   }
+}
+
+function reqMsg(kind, msg) {
+  const el = $("reqDashMsg");
+  el.className = "acc-msg " + kind;
+  el.textContent = msg;
+  el.hidden = false;
 }
 
 async function approveRequest(acct, feature, grant, btn) {
@@ -92,10 +103,13 @@ async function approveRequest(acct, feature, grant, btn) {
     renderKpis();
     renderRequests();
     renderTable();
-    dashMsg("info", grant
+    const msg = grant
       ? `${feature.label} access granted to ${acct.email || acct.uid}.`
-      : `${feature.label} request dismissed for ${acct.email || acct.uid}.`);
+      : `${feature.label} request dismissed for ${acct.email || acct.uid}.`;
+    reqMsg("info", msg);
+    dashMsg("info", msg);
   } catch (e) {
+    reqMsg("error", firestoreError(e));
     dashMsg("error", firestoreError(e));
     btn.disabled = false;
   }
@@ -219,6 +233,11 @@ function dashMsg(kind, msg) {
 $("accSearch").addEventListener("input", renderTable);
 $("accTierFilter").addEventListener("change", renderTable);
 $("accRefresh").addEventListener("click", loadAccountsData);
+$("reqSearch").addEventListener("input", renderRequests);
+$("reqRefresh").addEventListener("click", loadAccountsData);
+window.addEventListener("viewchange", (e) => {
+  if (e.detail === "requests") { $("reqDashMsg").hidden = true; renderRequests(); }
+});
 
 // ---------------------------------------------------------------------------
 // Details drawer

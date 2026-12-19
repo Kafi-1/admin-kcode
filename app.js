@@ -28,10 +28,12 @@ function setView(name) {
   $(name + 'View').classList.add('active');
   document.querySelectorAll('.nav-link[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   $('pageTitle').textContent = {
-    overview: 'Dashboard', accounts: 'User accounts', cloud: 'Cloud library', appcontrol: 'App control'
+    overview: 'Dashboard', accounts: 'User accounts', requests: 'Verification requests',
+    cloud: 'Cloud library', appcontrol: 'App control'
   }[name] || 'Dashboard';
   setMenu(false);
   if (name === 'appcontrol') loadAppControl();
+  window.dispatchEvent(new CustomEvent('viewchange', { detail: name }));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
