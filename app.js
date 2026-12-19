@@ -328,12 +328,17 @@ $('shellSignOut').addEventListener('click', () => logout());
 
 watchAuth(async (user, isAdmin) => {
   if (user && isAdmin) {
+    $('gateMsg').hidden = true;
     showApp();
     if (loading) return;
     loading = true;
     try { await loadCloud(); } finally { loading = false; }
   } else {
-    if (user) await logout();
+    // Non-admin sign-ins are immediately signed out and never see the shell.
+    if (user && !isAdmin) {
+      await logout();
+      gateMsg('error', 'This account is not an admin. Ask an admin to add your email to the allowlist.');
+    }
     showGate();
   }
 });

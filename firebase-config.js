@@ -14,6 +14,11 @@ export const firebaseConfig = {
   measurementId: "G-V5VLG725ZR"
 };
 
-// Emails allowed to use the Accounts view. Leave the placeholder (or empty) to
-// rely purely on Firestore Security Rules. Replace with your admin email(s).
-export const ADMIN_EMAILS = ["me@kafi.dev.bd"];
+// Admin email allowlist. MUST stay identical to isAdminEmail() in
+// firestore.rules (Firestore rules are the real server-side gate; this list
+// only decides who can open the panel UI). Add multiple admins here and in
+// firestore.rules, then republish the rules.
+export const ADMIN_EMAILS = [
+  "me@kafi.dev.bd",
+  // "second-admin@example.com",
+];

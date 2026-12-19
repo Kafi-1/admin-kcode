@@ -14,6 +14,8 @@ const $ = (id) => document.getElementById(id);
 
 let allAccounts = [];
 let loaded = false;
+let accountsReady = false;
+let loadingAccounts = false;
 
 watchAuth((user, isAdmin) => {
   if (user && isAdmin) {
@@ -25,12 +27,19 @@ watchAuth((user, isAdmin) => {
 });
 
 async function loadAccountsData() {
+  if (loadingAccounts) return;
+  loadingAccounts = true;
   $("accDashMsg").hidden = true;
+  $("reqDashMsg").hidden = true;
+  $("accCount").textContent = "…";
   try {
     allAccounts = await loadAccounts();
+    accountsReady = true;
   } catch (e) {
     dashMsg("error", firestoreError(e));
     allAccounts = [];
+  } finally {
+    loadingAccounts = false;
   }
   $("accountNavCount").textContent = allAccounts.length;
   renderKpis();
@@ -236,7 +245,11 @@ $("accRefresh").addEventListener("click", loadAccountsData);
 $("reqSearch").addEventListener("input", renderRequests);
 $("reqRefresh").addEventListener("click", loadAccountsData);
 window.addEventListener("viewchange", (e) => {
-  if (e.detail === "requests") { $("reqDashMsg").hidden = true; renderRequests(); }
+  if (e.detail === "requests") {
+    $("reqDashMsg").hidden = true;
+    renderRequests();
+    if (!accountsReady) loadAccountsData();
+  }
 });
 
 // ---------------------------------------------------------------------------

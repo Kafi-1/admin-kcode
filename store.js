@@ -109,17 +109,21 @@ export async function saveLibrary(channels, categories) {
 // ---------------------------------------------------------------------------
 export async function loadAccounts() {
   const snap = await getDocs(collection(db, "accounts"));
-  return snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+  return snap.docs
+    .map((d) => ({ uid: d.id, ...d.data() }))
+    .sort((a, b) => String(a.email || a.uid).localeCompare(String(b.email || b.uid)));
 }
 
+// setDoc(merge) works whether the account doc already exists or not — an admin
+// can create/repair a missing doc, and existing fields are preserved.
 export async function setTier(uid, tier) {
-  await updateDoc(doc(db, "accounts", uid), { tier, updatedAt: serverTimestamp() });
+  await setDoc(doc(db, "accounts", uid), { tier, updatedAt: serverTimestamp() }, { merge: true });
 }
 
 // Verification grants: testerAccess unlocks the Testing Center, finderAccess
 // unlocks the Stream Finder. The app can only request; the panel grants.
 export async function setAccess(uid, patch) {
-  await updateDoc(doc(db, "accounts", uid), { ...patch, updatedAt: serverTimestamp() });
+  await setDoc(doc(db, "accounts", uid), { ...patch, updatedAt: serverTimestamp() }, { merge: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -158,14 +162,17 @@ export async function loadUserPlaylists(uid) {
 // per user.
 export async function loadCloudLibrary() {
   const accounts = await loadAccounts();
-  const users = [];
+  // Fetch every user's playlist headers in parallel; one failing user must not
+  // break the whole library.
+  const lists = await Promise.all(
+    accounts.map((a) => loadUserPlaylists(a.uid).catch(() => []))
+  );
   let totalPlaylists = 0;
-  for (const a of accounts) {
-    let playlists = [];
-    try { playlists = await loadUserPlaylists(a.uid); } catch (e) { playlists = []; }
+  const users = accounts.map((a, i) => {
+    const playlists = lists[i];
     totalPlaylists += playlists.length;
-    users.push({ uid: a.uid, email: a.email, name: a.name, tier: a.tier, playlists });
-  }
+    return { uid: a.uid, email: a.email, name: a.name, tier: a.tier, playlists };
+  });
   return { users, totalPlaylists };
 }
 
