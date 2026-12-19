@@ -92,7 +92,11 @@
   </div>
   <div class="toolbar" style="margin-top:15px"><label class="search-box"><span>⌕</span><input id="accSearch" placeholder="Search by email or UID..." autocomplete="off"></label><select id="accTierFilter" aria-label="Filter tier"><option value="">All tiers</option><option value="GUEST">Guest</option><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="SUSPENDED">Suspended</option></select><button class="button button-outline" id="accRefresh">↻ Refresh</button></div>
   <p class="acc-msg" id="accDashMsg" hidden></p>
-  <section class="surface table-surface"><div class="table-heading"><div><h3>Accounts <span class="count-badge" id="accCount">0</span></h3><p>Change a tier to approve or suspend a user</p></div></div><div class="table-wrap"><table><thead><tr><th>EMAIL</th><th>TIER</th><th>CREATED</th><th>UID</th><th>VERIFY</th><th class="actions-head">ACTIONS</th></tr></thead><tbody id="accRows"></tbody></table></div><div class="empty-state" id="accEmpty" hidden><div class="empty-symbol">◉</div><h3>No accounts</h3><p>Nothing matches this filter yet.</p></div></section>
+  <section class="surface requests-surface" id="accRequestsSurface" hidden>
+   <div class="table-heading"><div><h3>Verification requests <span class="count-badge" id="accReqCount">0</span></h3><p>Users asking to unlock Testing Center or Stream Finder</p></div></div>
+   <div class="requests-list" id="accRequests"></div>
+  </section>
+  <section class="surface table-surface"><div class="table-heading"><div><h3>Accounts <span class="count-badge" id="accCount">0</span></h3><p>Change a tier to approve or suspend a user</p></div></div><div class="table-wrap"><table><thead><tr><th>EMAIL</th><th>TIER</th><th>CREATED</th><th>UID</th><th>ACCESS</th><th class="actions-head">ACTIONS</th></tr></thead><tbody id="accRows"></tbody></table></div><div class="empty-state" id="accEmpty" hidden><div class="empty-symbol">◉</div><h3>No accounts</h3><p>Nothing matches this filter yet.</p></div></section>
  </section>
 
  <footer class="main-footer"><span>KaFi <b>·</b> KCode Control</span><span>Admin · Firebase-backed</span></footer>

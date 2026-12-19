@@ -65,12 +65,24 @@
 #editCard .optional{float:right;color:#a0aaa2;font-size:8px;letter-spacing:.8px;font-weight:400}
 
 /* Verification toggles (accounts table) */
-.verify-actions{display:flex;gap:4px}
+.verify-actions{display:flex;gap:4px;flex-wrap:wrap}
 .verify-btn{border:1px solid #e6ece6;background:#fff;color:#7d8a80;border-radius:5px;padding:5px 7px;font-size:9px;font-weight:600;white-space:nowrap}
 .verify-btn:hover{border-color:#9dbba4;color:#286b48}
 .verify-btn.on{background:#e8f4ec;border-color:#bcdcc6;color:#2c7248}
 .verify-btn.req{border-color:#e9d9ac;background:#fdf7e7;color:#9a7c38}
 .verify-btn:disabled{opacity:.6}
+
+/* Pending verification request review card */
+.requests-surface{padding:0;overflow:hidden;margin-bottom:14px;border-color:#e9d9ac}
+.requests-list{padding:0 18px 14px}
+.request-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #f2f4f2}
+.request-meta{min-width:0}
+.request-meta b{display:block;font-size:11px;color:#26372b;overflow-wrap:anywhere}
+.request-meta span{display:block;font-size:9px;color:#89958d;margin-top:2px}
+.request-actions{display:flex;gap:6px;flex-shrink:0}
+.mini-btn.approve{background:#e8f4ec;border-color:#bcdcc6;color:#2c7248}
+.mini-btn.approve:hover{background:#dcf0e2;border-color:#9dbba4}
+@media(max-width:720px){.request-row{flex-direction:column;align-items:flex-start}.request-actions{width:100%}}
 
 /* App control form */
 .appcfg-surface{padding:0;overflow:hidden}

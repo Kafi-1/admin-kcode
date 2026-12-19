@@ -4,6 +4,12 @@
 import { watchAuth, loadAccounts, setTier, setAccess, loadSubcollection, firestoreError } from "./store.js";
 
 const TIERS = ["GUEST", "PENDING", "APPROVED", "SUSPENDED"];
+// Features the admin can unlock per account. The app only records a request;
+// the panel grants or removes access here.
+const FEATURES = [
+  { label: "Testing Center", accessField: "testerAccess", requestField: "testerRequestedAt" },
+  { label: "Stream Finder", accessField: "finderAccess", requestField: "finderRequestedAt" },
+];
 const $ = (id) => document.getElementById(id);
 
 let allAccounts = [];
@@ -28,7 +34,71 @@ async function loadAccountsData() {
   }
   $("accountNavCount").textContent = allAccounts.length;
   renderKpis();
+  renderRequests();
   renderTable();
+}
+
+// Pending verification requests: a timestamp exists but access is not granted.
+function pendingRequests() {
+  const out = [];
+  for (const a of allAccounts) {
+    for (const f of FEATURES) {
+      if (a[f.accessField] !== true && a[f.requestField] != null) {
+        out.push({ acct: a, feature: f, at: a[f.requestField] });
+      }
+    }
+  }
+  return out;
+}
+
+function renderRequests() {
+  const list = pendingRequests();
+  const surface = $("accRequestsSurface");
+  surface.hidden = list.length === 0;
+  $("accReqCount").textContent = list.length;
+  $("accRequests").innerHTML = "";
+  for (const r of list) {
+    const row = document.createElement("div");
+    row.className = "request-row";
+    const meta = document.createElement("div");
+    meta.className = "request-meta";
+    meta.innerHTML =
+      `<b>${esc(r.acct.email || "(no email)")}</b>` +
+      `<span>${esc(r.feature.label)} · requested ${fmtDate(r.at)}</span>`;
+    const actions = document.createElement("div");
+    actions.className = "request-actions";
+    const approve = document.createElement("button");
+    approve.className = "mini-btn approve";
+    approve.textContent = "Approve " + r.feature.label;
+    approve.addEventListener("click", () => approveRequest(r.acct, r.feature, true, approve));
+    const dismiss = document.createElement("button");
+    dismiss.className = "mini-btn danger";
+    dismiss.textContent = "Dismiss";
+    dismiss.addEventListener("click", () => approveRequest(r.acct, r.feature, false, dismiss));
+    actions.append(approve, dismiss);
+    row.append(meta, actions);
+    $("accRequests").appendChild(row);
+  }
+}
+
+async function approveRequest(acct, feature, grant, btn) {
+  btn.disabled = true;
+  const patch = grant
+    ? { [feature.accessField]: true, [feature.requestField]: null }
+    : { [feature.requestField]: null };
+  try {
+    await setAccess(acct.uid, patch);
+    Object.assign(acct, patch);
+    renderKpis();
+    renderRequests();
+    renderTable();
+    dashMsg("info", grant
+      ? `${feature.label} access granted to ${acct.email || acct.uid}.`
+      : `${feature.label} request dismissed for ${acct.email || acct.uid}.`);
+  } catch (e) {
+    dashMsg("error", firestoreError(e));
+    btn.disabled = false;
+  }
 }
 
 function renderKpis() {
@@ -67,8 +137,7 @@ function renderTable() {
       `<td><div class="row-actions acc-row-actions"></div></td>`;
 
     const verify = tr.querySelector(".verify-actions");
-    verify.appendChild(verifyButton(a, "testerAccess", "testerRequestedAt", "Tester"));
-    verify.appendChild(verifyButton(a, "finderAccess", "finderRequestedAt", "Finder"));
+    for (const f of FEATURES) verify.appendChild(verifyButton(a, f));
 
     const actions = tr.querySelector(".acc-row-actions");
 
@@ -87,26 +156,36 @@ function renderTable() {
   }
 }
 
-// Toggle for one verification grant. A trailing dot marks a pending request
-// from the app that the admin has not answered yet.
-function verifyButton(acct, field, requestField, label) {
-  const granted = acct[field] === true;
+// Toggle for one feature's access. Shows the clear state: ON (granted),
+// REQUESTED (pending from the app), or OFF (locked).
+function verifyButton(acct, feature) {
+  const { label, accessField, requestField } = feature;
+  const granted = acct[accessField] === true;
   const requested = !granted && acct[requestField] != null;
   const btn = document.createElement("button");
   btn.className = "verify-btn" + (granted ? " on" : "") + (requested ? " req" : "");
-  btn.textContent = label + (granted ? " ✓" : (requested ? " •" : ""));
-  btn.title = granted
-    ? `Remove ${label} access`
+  btn.textContent = granted
+    ? label + " ✓ ON"
     : requested
-      ? `Requested — click to grant ${label} access`
-      : `Grant ${label} access`;
+      ? label + " • REQUESTED"
+      : label + " — OFF";
+  btn.title = granted
+    ? `Click to turn OFF ${label} access`
+    : requested
+      ? `Requested — click to approve ${label} access`
+      : `Click to turn ON ${label} access`;
   btn.addEventListener("click", async () => {
     btn.disabled = true;
+    const patch = granted
+      ? { [accessField]: false }
+      : { [accessField]: true, [requestField]: null };
     try {
-      await setAccess(acct.uid, { [field]: !granted });
-      acct[field] = !granted;
+      await setAccess(acct.uid, patch);
+      Object.assign(acct, patch);
+      renderKpis();
+      renderRequests();
       renderTable();
-      dashMsg("info", `${label} access ${granted ? "removed from" : "granted to"} ${acct.email || acct.uid}.`);
+      dashMsg("info", `${label} access ${granted ? "turned OFF for" : "turned ON for"} ${acct.email || acct.uid}.`);
     } catch (e) {
       dashMsg("error", firestoreError(e));
       btn.disabled = false;
