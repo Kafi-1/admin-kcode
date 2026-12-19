@@ -14,7 +14,6 @@ const $ = (id) => document.getElementById(id);
 
 let allAccounts = [];
 let loaded = false;
-let accountsReady = false;
 let loadingAccounts = false;
 
 watchAuth((user, isAdmin) => {
@@ -34,7 +33,6 @@ async function loadAccountsData() {
   $("accCount").textContent = "…";
   try {
     allAccounts = await loadAccounts();
-    accountsReady = true;
   } catch (e) {
     dashMsg("error", firestoreError(e));
     allAccounts = [];
@@ -248,7 +246,8 @@ window.addEventListener("viewchange", (e) => {
   if (e.detail === "requests") {
     $("reqDashMsg").hidden = true;
     renderRequests();
-    if (!accountsReady) loadAccountsData();
+    // Always refetch so requests submitted while the panel was open show up.
+    loadAccountsData();
   }
 });
 
